@@ -2,6 +2,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
+from access import require_token
 from db import get_db
 from models import Experiment, Variant, Assignment, Event, Result
 from schemas import ExperimentCreate, ExperimentDetail
@@ -9,7 +10,7 @@ from schemas import ExperimentCreate, ExperimentDetail
 router = APIRouter(prefix="/experiments", tags=["experiments"])
 
 
-@router.post("/", response_model=ExperimentDetail)
+@router.post("/", response_model=ExperimentDetail, dependencies=[Depends(require_token)])
 def create_experiment(data: ExperimentCreate, db: Session = Depends(get_db)):
     if len(data.variants) < 2:
         raise HTTPException(400, "Нужно минимум 2 варианта")
@@ -55,7 +56,7 @@ def get_experiment(exp_id: int, db: Session = Depends(get_db)):
     return _detail(exp)
 
 
-@router.post("/{exp_id}/stop", response_model=ExperimentDetail)
+@router.post("/{exp_id}/stop", response_model=ExperimentDetail, dependencies=[Depends(require_token)])
 def stop_experiment(exp_id: int, db: Session = Depends(get_db)):
     """
     Останавливает эксперимент: новые назначения и события больше не принимаются.
@@ -74,7 +75,7 @@ def stop_experiment(exp_id: int, db: Session = Depends(get_db)):
     return _detail(exp)
 
 
-@router.post("/{exp_id}/resume", response_model=ExperimentDetail)
+@router.post("/{exp_id}/resume", response_model=ExperimentDetail, dependencies=[Depends(require_token)])
 def resume_experiment(exp_id: int, db: Session = Depends(get_db)):
     """
     Возобновляет остановленный эксперимент.
@@ -96,7 +97,7 @@ def resume_experiment(exp_id: int, db: Session = Depends(get_db)):
     return _detail(exp)
 
 
-@router.delete("/{exp_id}")
+@router.delete("/{exp_id}", dependencies=[Depends(require_token)])
 def delete_experiment(
     exp_id: int,
     force: bool = False,

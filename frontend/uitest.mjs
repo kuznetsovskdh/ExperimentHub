@@ -272,7 +272,7 @@ console.log("\nБЛОК 11. Регрессии");
   // Эксперимент без данных — это онбординг, а не ошибка.
   const created = await fetch(BASE + "/api/experiments/", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.EH_SERVICE_TOKEN },
     body: JSON.stringify({
       name: `uitest-empty-${Date.now()}`,
       entity_type: "user",
@@ -295,7 +295,7 @@ console.log("\nБЛОК 11. Регрессии");
   // Тест убирает за собой: иначе каждый прогон оставляет в базе пустой
   // эксперимент, и список в интерфейсе постепенно забивается мусором.
   const removed = await fetch(`${BASE}/api/experiments/${created.id}`, {
-    method: "DELETE",
+    method: "DELETE", headers: { Authorization: "Bearer " + process.env.EH_SERVICE_TOKEN },
   }).then((r) => r.ok).catch(() => false);
   check("тестовый эксперимент удалён после проверки", removed);
 

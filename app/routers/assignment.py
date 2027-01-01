@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from access import require_token
 from db import get_db
 from models import Experiment, Assignment, Variant
 from stats.randomization import assign_variant
@@ -8,7 +9,7 @@ from stats.randomization import assign_variant
 router = APIRouter(prefix="/experiments", tags=["assignment"])
 
 
-@router.get("/{exp_id}/assignment")
+@router.get("/{exp_id}/assignment", dependencies=[Depends(require_token)])
 def get_assignment(
     exp_id: int,
     entity_id: str = Query(min_length=1, max_length=512),

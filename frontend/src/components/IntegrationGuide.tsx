@@ -105,6 +105,7 @@ export function IntegrationGuide({
   ваш-сервис:
     environment:
       EH_BASE_URL: http://experimenthub-app-1:8000
+      EH_SERVICE_TOKEN: \${EH_SERVICE_TOKEN}
       EH_EXPERIMENT_ID: "${experimentId}"
     networks:
       - eh_network
@@ -146,8 +147,11 @@ networks:
           </p>
           <CodeBlock
             caption="GET /experiments/{id}/assignment"
-            code={`r = requests.get(
+            code={`import os, requests
+headers = {"Authorization": "Bearer " + os.environ["EH_SERVICE_TOKEN"]}
+r = requests.get(
     f"{EH_BASE_URL}/experiments/${experimentId}/assignment",
+    headers=headers,
     params={"entity_id": str(${entityType}_id)},
     timeout=2,
 )
@@ -176,6 +180,7 @@ else:
             code={`def отправить_метрику(${entityType}_id, попытка_id, успех: bool):
     requests.post(
         f"{EH_BASE_URL}/experiments/${experimentId}/events",
+        headers=headers,
         json={
             "entity_id": str(${entityType}_id),
             "metric_name": "conversion",

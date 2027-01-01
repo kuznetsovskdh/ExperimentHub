@@ -10,14 +10,14 @@ import httpx
 import numpy as np
 import pytest
 
-from conftest import EH_BASE
+from conftest import EH_BASE, EH_HEADERS
 
 pytestmark = pytest.mark.live
 
 
 @pytest.fixture(scope="module")
 def client():
-    with httpx.Client(base_url=EH_BASE, timeout=60.0) as c:
+    with httpx.Client(base_url=EH_BASE, headers=EH_HEADERS, timeout=60.0) as c:
         r = c.get("/health")
         if r.status_code != 200 or r.json().get("database") != "ok":
             pytest.skip(f"Сервис или БД недоступны: {r.text}")
@@ -46,7 +46,7 @@ def test_e2e_known_effect_recovered_end_to_end():
     с заранее заданным эффектом → получить результат и убедиться, что
     посчитанный эффект согласуется с заложенным.
     """
-    with httpx.Client(base_url=EH_BASE, timeout=120.0) as client:
+    with httpx.Client(base_url=EH_BASE, headers=EH_HEADERS, timeout=120.0) as client:
         exp = make_experiment(client)
         exp_id = exp["id"]
         variant_by_name = {v["name"]: v["id"] for v in exp["variants"]}
@@ -96,7 +96,7 @@ def test_e2e_known_effect_recovered_end_to_end():
 @pytest.mark.slow
 def test_e2e_aa_produces_no_effect():
     """Тот же пайплайн без реального эффекта не должен находить различий."""
-    with httpx.Client(base_url=EH_BASE, timeout=120.0) as client:
+    with httpx.Client(base_url=EH_BASE, headers=EH_HEADERS, timeout=120.0) as client:
         exp = make_experiment(client)
         exp_id = exp["id"]
         rng = np.random.default_rng(7)
@@ -186,7 +186,7 @@ def test_e2e_concurrent_assignment_has_no_duplicates(client):
     entity = "race-entity"
 
     def fetch(_):
-        with httpx.Client(base_url=EH_BASE, timeout=30.0) as c:
+        with httpx.Client(base_url=EH_BASE, headers=EH_HEADERS, timeout=30.0) as c:
             r = c.get(f"/experiments/{exp_id}/assignment",
                       params={"entity_id": entity})
             return r.status_code, r.json().get("variant_id")
@@ -215,7 +215,7 @@ def test_e2e_parallel_load_throughput():
     Печатает фактическую пропускную способность — цифру, которую
     честно можно указать в README.
     """
-    with httpx.Client(base_url=EH_BASE, timeout=60.0) as setup:
+    with httpx.Client(base_url=EH_BASE, headers=EH_HEADERS, timeout=60.0) as setup:
         exp = make_experiment(setup)
     exp_id = exp["id"]
 
@@ -224,7 +224,7 @@ def test_e2e_parallel_load_throughput():
 
     def worker(idx):
         ok = 0
-        with httpx.Client(base_url=EH_BASE, timeout=30.0) as c:
+        with httpx.Client(base_url=EH_BASE, headers=EH_HEADERS, timeout=30.0) as c:
             for i in range(total_requests // workers):
                 r = c.get(f"/experiments/{exp_id}/assignment",
                           params={"entity_id": f"load-{idx}-{i}"})

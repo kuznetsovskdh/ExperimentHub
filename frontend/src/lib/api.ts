@@ -50,10 +50,19 @@ function setDemoMode(v: boolean) {
   listeners.forEach((fn) => fn(v));
 }
 
+let writeToken = "";
+export function setWriteToken(value: string) {
+  writeToken = value.trim();
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
     ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(writeToken && path.startsWith("/experiments/") && init?.method
+        ? { Authorization: "Bearer " + writeToken } : {}),
+    },
   });
 
   if (!res.ok) {

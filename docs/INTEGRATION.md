@@ -46,6 +46,7 @@ docker network create eh_network     # один раз на машину
 services:
   your-backend:
     environment:
+      EH_SERVICE_TOKEN: ${EH_SERVICE_TOKEN}
       EH_BASE_URL: http://experimenthub-app-1:8000
       EH_EXPERIMENT_ID: "2"
     networks:
@@ -89,7 +90,7 @@ EH_BASE_URL=http://localhost:8001
 Через интерфейс (`localhost:3002/new`) или запросом:
 
 ```bash
-curl -s -X POST localhost:8001/experiments/ \
+curl -s -H "Authorization: Bearer $EH_SERVICE_TOKEN" -X POST localhost:8001/experiments/ \
   -H 'Content-Type: application/json' -d '{
     "name": "checkout-button-color",
     "entity_type": "user",
@@ -120,7 +121,8 @@ curl -s -X POST localhost:8001/experiments/ \
 ### Python (requests)
 
 ```python
-import requests
+import os, requests
+headers = {"Authorization": "Bearer " + os.environ["EH_SERVICE_TOKEN"]}
 
 EH_BASE_URL = os.getenv("EH_BASE_URL", "http://experimenthub-app-1:8000")
 EH_EXPERIMENT_ID = os.getenv("EH_EXPERIMENT_ID", "2")
@@ -131,7 +133,7 @@ def get_variant(user_id) -> str:
         r = requests.get(
             f"{EH_BASE_URL}/experiments/{EH_EXPERIMENT_ID}/assignment",
             params={"entity_id": str(user_id)},
-            timeout=2,
+            headers=headers, timeout=2,
         )
         r.raise_for_status()
         return r.json()["variant_name"]
@@ -142,12 +144,13 @@ def get_variant(user_id) -> str:
 ### Python без зависимостей (как в РусТесте)
 
 ```python
-import urllib.request, json
+import urllib.request, json, os
+headers = {"Authorization": "Bearer " + os.environ["EH_SERVICE_TOKEN"]}
 
 def eh_get_variant(user_id: int) -> dict:
     try:
         url = f"{EH_BASE_URL}/experiments/{EH_EXPERIMENT_ID}/assignment?entity_id={user_id}"
-        with urllib.request.urlopen(url, timeout=2) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=2) as r:
             return json.loads(r.read())
     except Exception:
         return {}
@@ -160,7 +163,7 @@ async function getVariant(userId) {
   try {
     const r = await fetch(
       `${EH_BASE_URL}/experiments/${EH_EXPERIMENT_ID}/assignment?entity_id=${userId}`,
-      { signal: AbortSignal.timeout(2000) }
+      { signal: AbortSignal.timeout(2000), headers: { Authorization: "Bearer " + process.env.EH_SERVICE_TOKEN } }
     );
     if (!r.ok) throw new Error(r.status);
     return (await r.json()).variant_name;
@@ -246,7 +249,7 @@ def record_metric(user_id, attempt_id, success: bool):
                 "metric_value": 1.0 if success else 0.0,
                 "event_key": f"attempt-{attempt_id}-{'finish' if success else 'start'}",
             },
-            timeout=2,
+            headers=headers, timeout=2,
         )
     except requests.RequestException:
         pass
@@ -342,6 +345,7 @@ curl -s "localhost:8001/experiments/2/results?metric_name=completion&aggregation
 ```yaml
   result-service:
     environment:
+      EH_SERVICE_TOKEN: ${EH_SERVICE_TOKEN}
       EH_BASE_URL: http://experimenthub-app-1:8000
       EH_EXPERIMENT_ID: "2"
     networks:

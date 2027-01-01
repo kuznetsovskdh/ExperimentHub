@@ -23,6 +23,7 @@ services:
     ports:
       - "${APP_PORT:-8001}:8000"
     environment:
+      EH_SERVICE_TOKEN: ${EH_SERVICE_TOKEN:-}
       DATABASE_URL: postgresql://${POSTGRES_USER:-eh_user}:${POSTGRES_PASSWORD:-eh_pass}@postgres:5432/${POSTGRES_DB:-experimenthub}
     depends_on:
       postgres:

@@ -10,7 +10,10 @@
 Боевая реализация живёт в rustest/services/result-service/app/main.py;
 здесь та же логика без зависимостей от кода РусТеста.
 """
+import os
 import requests
+
+HEADERS = {"Authorization": "Bearer " + os.getenv("EH_SERVICE_TOKEN", "")}
 
 EH_BASE = "http://localhost:8001"
 EXPERIMENT_ID = 2
@@ -28,7 +31,7 @@ def get_variant(user_id: str) -> dict:
         r = requests.get(
             f"{EH_BASE}/experiments/{EXPERIMENT_ID}/assignment",
             params={"entity_id": str(user_id)},
-            timeout=TIMEOUT,
+            headers=HEADERS, timeout=TIMEOUT,
         )
         r.raise_for_status()
         return r.json()
@@ -59,7 +62,7 @@ def record_completion(user_id: str, attempt_id: int, completed: bool):
                 "metric_value": 1.0 if completed else 0.0,
                 "event_key": f"attempt-{attempt_id}-{stage}",
             },
-            timeout=TIMEOUT,
+            headers=HEADERS, timeout=TIMEOUT,
         )
     except requests.RequestException:
         pass

@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 from typing import Optional
+from access import require_token
 from db import get_db
 from models import Experiment, Event, Assignment
 
@@ -20,7 +21,7 @@ class EventIn(BaseModel):
     event_key: Optional[str] = Field(default=None, max_length=255)
 
 
-@router.post("/{exp_id}/events")
+@router.post("/{exp_id}/events", dependencies=[Depends(require_token)])
 def record_event(exp_id: int, data: EventIn, db: Session = Depends(get_db)):
     exp = db.get(Experiment, exp_id)
     if not exp:

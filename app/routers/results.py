@@ -16,6 +16,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import Optional
+from access import guard_results
 from db import get_db
 from models import Experiment, Assignment, Event, Result
 from stats.frequentist import z_test_proportions, t_test_continuous
@@ -46,7 +47,7 @@ def _aggregate(values, how):
     raise ValueError(f"Неизвестная агрегация: {how}")
 
 
-@router.get("/{exp_id}/results")
+@router.get("/{exp_id}/results", dependencies=[Depends(guard_results)])
 def get_results(
     exp_id: int,
     metric_name: str,

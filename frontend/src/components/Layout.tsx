@@ -2,7 +2,7 @@ import * as React from "react";
 import { Link } from "react-router-dom";
 import { NavHeader } from "@/components/NavHeader";
 import { PlainModeToggle } from "@/components/PlainMode";
-import { isDemoMode, onDemoModeChange } from "@/lib/api";
+import { setWriteToken, isDemoMode, onDemoModeChange } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -65,6 +65,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-4">
             <DemoBadge />
+            <input type="password" autoComplete="off" aria-label="Токен для записи"
+              placeholder="Токен для записи" title="Только для администратора. Сбросится при обновлении страницы."
+              className="w-32 rounded-md border border-line bg-ground px-2 py-1 text-xs"
+              onChange={(e) => setWriteToken(e.target.value)} />
             <PlainModeToggle className="hidden sm:block" />
           </div>
         </div>

@@ -16,6 +16,8 @@ if APP_DIR not in sys.path:
 EH_BASE = os.environ.get("EH_TEST_BASE_URL", "http://localhost:8000")
 
 
+EH_HEADERS = {"Authorization": "Bearer " + os.getenv("EH_SERVICE_TOKEN", "")}
+
 # Тестовые данные не должны накапливаться в рабочей базе: за десяток прогонов
 # список экспериментов забивается сотнями пустых записей, и интерфейс
 # становится нечитаемым. Имена тестовых экспериментов имеют префиксы
@@ -58,4 +60,5 @@ def _purge_test_experiments():
 
 def pytest_sessionfinish(session, exitstatus):  # noqa: ARG001
     """Убрать за собой после прогона — независимо от того, прошли тесты или нет."""
-    _purge_test_experiments()
+    if os.getenv("EH_DISPOSABLE_TEST_DB") == "1":
+        _purge_test_experiments()

@@ -10,7 +10,7 @@ import uuid
 import httpx
 import pytest
 
-from conftest import EH_BASE
+from conftest import EH_BASE, EH_HEADERS
 
 pytestmark = pytest.mark.live
 
@@ -19,7 +19,7 @@ CLIENT_TIMEOUT = 30.0
 
 @pytest.fixture(scope="module")
 def client():
-    with httpx.Client(base_url=EH_BASE, timeout=CLIENT_TIMEOUT) as c:
+    with httpx.Client(base_url=EH_BASE, headers=EH_HEADERS, timeout=CLIENT_TIMEOUT) as c:
         r = c.get("/health")
         if r.status_code != 200 or r.json().get("database") != "ok":
             pytest.skip(f"Сервис или БД недоступны: {r.text}")
