@@ -1,5 +1,3 @@
-import sys
-sys.path.insert(0, '/app/app')
 import numpy as np
 from stats.frequentist import z_test_proportions, t_test_continuous
 

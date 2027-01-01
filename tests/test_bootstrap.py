@@ -1,5 +1,3 @@
-import sys
-sys.path.insert(0, '/app/app')
 import numpy as np
 from stats.frequentist import t_test_continuous
 from stats.bootstrap import bootstrap_ci

@@ -1,5 +1,3 @@
-import sys
-sys.path.insert(0, '/app/app')
 import numpy as np
 from stats.cuped import apply_cuped, cuped_variance_reduction
 
