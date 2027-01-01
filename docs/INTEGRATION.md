@@ -344,8 +344,11 @@ curl -s "localhost:8001/experiments/2/results?metric_name=completion&aggregation
 
 ```yaml
   result-service:
+    env_file:
+      - .env
+      - path: .env.eh  # EH_SERVICE_TOKEN из ExperimentHub
+        required: false
     environment:
-      EH_SERVICE_TOKEN: ${EH_SERVICE_TOKEN}
       EH_BASE_URL: http://experimenthub-app-1:8000
       EH_EXPERIMENT_ID: "2"
     networks:
