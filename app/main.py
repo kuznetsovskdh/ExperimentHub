@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from sqlalchemy import text
 from db import Base, engine
 from routers import (
-    experiments, assignment, events, results, quasi_experimental, stats_tools
+    experiments, assignment, events, results, quasi_experimental, stats_tools, design
 )
 
 Base.metadata.create_all(bind=engine)
@@ -24,6 +24,7 @@ app.include_router(events.router)
 app.include_router(results.router)
 app.include_router(quasi_experimental.router)
 app.include_router(stats_tools.router)
+app.include_router(design.router)
 
 
 @app.get("/")

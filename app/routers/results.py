@@ -268,3 +268,40 @@ def get_results(
         payload["persisted"] = True
 
     return payload
+
+
+@router.get("/{exp_id}/multi-results")
+def multi_results(exp_id: int, metric_name: str, control_id: int,
+                  alpha: float = Query(.05, ge=1e-10, lt=1), db: Session = Depends(get_db)):
+    """Compare mean total per assigned entity. Reject incomplete observation."""
+    from sqlalchemy import func, and_
+    from stats.design import compare_arms
+
+    exp = db.get(Experiment, exp_id)
+    if not exp:
+        raise HTTPException(404, "Эксперимент не найден")
+    variants = sorted(exp.variants, key=lambda v: v.id)
+    groups = {v.id: [] for v in variants}
+    if control_id not in groups:
+        raise HTTPException(400, "Контроль не принадлежит эксперименту")
+    rows = (db.query(Assignment.variant_id, func.sum(Event.metric_value))
+            .outerjoin(Event, and_(Assignment.experiment_id == Event.experiment_id,
+                                   Assignment.entity_id == Event.entity_id,
+                                   Event.metric_name == metric_name))
+            .filter(Assignment.experiment_id == exp_id)
+            .group_by(Assignment.variant_id, Assignment.entity_id))
+    for vid, value in rows:
+        if value is None:
+            raise HTTPException(400, "Неполные данные. Для нулевого результата передайте явный ноль")
+        groups[vid].append(value)
+    try:
+        srm = check_srm([len(groups[v.id]) for v in variants],
+                        [v.allocation_pct for v in variants], alpha=alpha)
+        comparisons = compare_arms(groups[control_id],
+                                   {v.name: groups[v.id] for v in variants if v.id != control_id},
+                                   alpha=alpha)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return dict(control_id=control_id, aggregation="sum", correction="bonferroni",
+                srm=srm, comparisons=comparisons,
+                interpretable=srm["reliable"] and not srm["srm_detected"])
