@@ -12,6 +12,7 @@
 ```bash
 docker network create eh_network      # если ещё нет
 cd ~/experimenthub
+export EH_SERVICE_TOKEN="$(openssl rand -hex 32)"  # только для нового тестового стека
 docker compose up -d --build
 ```
 
@@ -35,10 +36,10 @@ curl -s -o /dev/null -w "%{http_code}\n" localhost:3002   # 200
 ## 1. Автотесты (2 минуты)
 
 ```bash
-# быстрые — 122 теста
+# быстрые
 docker compose exec app python -m pytest -q -m "not slow"
 
-# полный прогон с симуляциями — 147 тестов, ~10 минут
+# полный прогон с симуляциями
 docker compose exec app python -m pytest -q
 
 # один блок
@@ -142,19 +143,19 @@ http://localhost:3002/glossary
 
 ```bash
 # создать эксперимент
-curl -s -X POST localhost:8001/experiments/ -H 'Content-Type: application/json' -d '{
+curl -s -H "Authorization: Bearer $EH_SERVICE_TOKEN" -X POST localhost:8001/experiments/ -H 'Content-Type: application/json' -d '{
   "name":"manual-check","entity_type":"user",
   "variants":[{"name":"control","allocation_pct":50},{"name":"treatment","allocation_pct":50}]
 }'
 
 # назначить вариант (повторный вызов обязан вернуть тот же)
-curl -s "localhost:8001/experiments/3/assignment?entity_id=user-1"
-curl -s "localhost:8001/experiments/3/assignment?entity_id=user-1"
+curl -s -H "Authorization: Bearer $EH_SERVICE_TOKEN" "localhost:8001/experiments/3/assignment?entity_id=user-1"
+curl -s -H "Authorization: Bearer $EH_SERVICE_TOKEN" "localhost:8001/experiments/3/assignment?entity_id=user-1"
 
 # отправить метрику; повтор с тем же event_key не должен задваивать
-curl -s -X POST localhost:8001/experiments/3/events -H 'Content-Type: application/json' \
+curl -s -H "Authorization: Bearer $EH_SERVICE_TOKEN" -X POST localhost:8001/experiments/3/events -H 'Content-Type: application/json' \
   -d '{"entity_id":"user-1","metric_name":"conv","metric_value":1.0,"event_key":"e-1"}'
-curl -s -X POST localhost:8001/experiments/3/events -H 'Content-Type: application/json' \
+curl -s -H "Authorization: Bearer $EH_SERVICE_TOKEN" -X POST localhost:8001/experiments/3/events -H 'Content-Type: application/json' \
   -d '{"entity_id":"user-1","metric_name":"conv","metric_value":1.0,"event_key":"e-1"}'
 # → {"status":"duplicate_ignored", ...}
 
@@ -223,6 +224,7 @@ curl -s -X POST localhost:8003/attempts/<ID>/finish -H "Authorization: Bearer $T
 
 # что попало в ExperimentHub
 cd ~/experimenthub
+export EH_SERVICE_TOKEN="$(openssl rand -hex 32)"  # только для нового тестового стека
 docker compose exec -T postgres psql -U eh_user -d experimenthub \
   -c "select entity_id, metric_value, event_key from events where entity_id='999' order by id;"
 ```
@@ -246,6 +248,7 @@ delete from assignments where experiment_id=2 and entity_id='999';"
 
 ```bash
 cd ~/experimenthub
+export EH_SERVICE_TOKEN="$(openssl rand -hex 32)"  # только для нового тестового стека
 
 # placebo: акции не было — эффекта быть не должно
 docker compose exec -T -e SG_DB_HOST=salesguard-db-1 -e EH_BASE_URL=http://localhost:8000 app \

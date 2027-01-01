@@ -1,0 +1,20 @@
+{
+  "seed": 2027,
+  "runs": 10000,
+  "looks": [
+    50,
+    100,
+    150,
+    200,
+    250
+  ],
+  "rates": {
+    "fixed": 0.047,
+    "peeking": 0.138,
+    "spending": 0.0321,
+    "ratio_coverage": 0.9461,
+    "multi_fwer": 0.0434,
+    "stratified_fpr": 0.0538,
+    "unbalanced": 0.0
+  }
+}
