@@ -224,7 +224,6 @@ curl -s -X POST localhost:8003/attempts/<ID>/finish -H "Authorization: Bearer $T
 
 # что попало в ExperimentHub
 cd ~/experimenthub
-export EH_SERVICE_TOKEN="$(openssl rand -hex 32)"  # только для нового тестового стека
 docker compose exec -T postgres psql -U eh_user -d experimenthub \
   -c "select entity_id, metric_value, event_key from events where entity_id='999' order by id;"
 ```
@@ -248,7 +247,6 @@ delete from assignments where experiment_id=2 and entity_id='999';"
 
 ```bash
 cd ~/experimenthub
-export EH_SERVICE_TOKEN="$(openssl rand -hex 32)"  # только для нового тестового стека
 
 # placebo: акции не было — эффекта быть не должно
 docker compose exec -T -e SG_DB_HOST=salesguard-db-1 -e EH_BASE_URL=http://localhost:8000 app \
